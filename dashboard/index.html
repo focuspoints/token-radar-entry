@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Token Launch Radar — Pre-Token Implied Value &amp; Farm Plans</title>
+  <link rel="stylesheet" href="./app.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="radar-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="32" height="32">
+            <circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" stroke-opacity="0.25" stroke-width="1.2"/>
+            <circle cx="18" cy="18" r="10" fill="none" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.2"/>
+            <circle cx="18" cy="18" r="5" fill="none" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.2"/>
+            <path d="M18 18 L18 3 A15 15 0 0 1 31 11 Z" fill="currentColor" fill-opacity="0.28"/>
+            <line x1="18" y1="18" x2="30" y2="10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="18" cy="18" r="2.2" fill="currentColor"/>
+            <circle cx="24" cy="12" r="2" fill="#38bdf8"/>
+            <circle cx="12" cy="23" r="1.7" fill="#f59e0b"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-kicker">PRE-TOKEN INTELLIGENCE · SNAPSHOT <span id="meta-asof">----</span></div>
+          <h1>Token Launch Radar</h1>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="funnel-strip" id="universe-funnel"></div>
+        <nav class="view-tabs" role="tablist" aria-label="Dashboard views">
+          <button class="tab-btn is-active" data-view="board" role="tab" aria-selected="true">Ranked Board</button>
+          <button class="tab-btn" data-view="model" role="tab" aria-selected="false">Model &amp; Live Benchmarks</button>
+        </nav>
+      </div>
+    </header>
+
+    <section class="hero-grid" id="hero-telemetry">
+      <div class="kpi-grid" id="kpi-cards"></div>
+      <div class="scope-card">
+        <div class="scope-head">
+          <div>
+            <span class="eyebrow">RADAR SCOPE · TVL VS IMPLIED</span>
+            <div class="scope-sub" id="scope-caption">Click any blip to inspect valuation &amp; farm plan</div>
+          </div>
+          <div class="scope-legend">
+            <span><i class="dot dot-wl"></i>Watchlist</span>
+            <span><i class="dot dot-eco"></i>Ecosystem</span>
+            <span><i class="dot dot-early"></i>Early</span>
+          </div>
+        </div>
+        <div class="scope-canvas" id="radar-scope"></div>
+      </div>
+    </section>
+
+    <section class="formula-banner" id="formula-banner"></section>
+
+    <main id="view-board" class="main-panel">
+      <div class="toolbar">
+        <div class="search-wrap">
+          <input id="filter-search" type="search" placeholder="Search protocol, slug, category, or chain..." autocomplete="off">
+        </div>
+        <div class="cohort-pills" id="cohort-pills" role="group" aria-label="Cohort filter"></div>
+        <div class="select-group">
+          <select id="filter-category" aria-label="Filter by category"></select>
+          <select id="filter-chain" aria-label="Filter by chain"></select>
+          <select id="sort-field" aria-label="Sort protocols">
+            <option value="rank">Sort: Implied Value</option>
+            <option value="tvl">Sort: TVL</option>
+            <option value="change_7d">Sort: 7d Growth</option>
+            <option value="age_days">Sort: Tokenless Age</option>
+            <option value="readiness">Sort: Readiness</option>
+          </select>
+          <button id="sort-dir-btn" class="icon-btn" type="button" title="Toggle sort direction">DESC</button>
+          <button id="clear-filters-btn" class="ghost-btn" type="button">Reset</button>
+        </div>
+      </div>
+
+      <div class="results-bar">
+        <span id="results-count">Loading board...</span>
+        <span class="results-note">Protocols listed record no token on DefiLlama; implied value is a model estimate, not a launch guarantee.</span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="board-table">
+          <thead>
+            <tr>
+              <th class="col-rank" data-sort="rank">Rank</th>
+              <th class="col-proto">Protocol &amp; Chains</th>
+              <th class="col-cat">Category</th>
+              <th class="col-num" data-sort="tvl">TVL</th>
+              <th class="col-num" data-sort="change_7d">7d Change</th>
+              <th class="col-num" data-sort="age_days">No-Token Age</th>
+              <th class="col-mult">Model Factor</th>
+              <th class="col-val" data-sort="rank">Implied Value</th>
+              <th class="col-act">Farm Plan</th>
+            </tr>
+          </thead>
+          <tbody id="board-tbody"></tbody>
+        </table>
+      </div>
+    </main>
+
+    <main id="view-model" class="main-panel is-hidden">
+      <div class="model-layout">
+        <section class="panel-card" id="model-explainer"></section>
+        <section class="panel-card">
+          <div class="card-head">
+            <div>
+              <span class="eyebrow">EMPIRICAL BAYES CALIBRATION</span>
+              <h2>Category Multiples from Live Peers</h2>
+            </div>
+            <span class="badge badge-cyan" id="bench-prior-badge"></span>
+          </div>
+          <div class="mini-table-wrap">
+            <table class="mini-table">
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th class="col-num">Live Peers</th>
+                  <th class="col-num">Winsorized Median</th>
+                  <th class="col-num">Shrunk Multiple</th>
+                </tr>
+              </thead>
+              <tbody id="category-bench-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel-card live-card">
+        <div class="card-head">
+          <div>
+            <span class="eyebrow">SEPARATED FROM PRE-TOKEN BOARD</span>
+            <h2>Live-Token Market Benchmarks (Top 30 by Market Cap)</h2>
+          </div>
+          <span class="badge badge-muted" id="live-count-badge"></span>
+        </div>
+        <div class="mini-table-wrap">
+          <table class="mini-table">
+            <thead>
+              <tr>
+                <th>Protocol</th>
+                <th>Ticker</th>
+                <th>Category</th>
+                <th class="col-num">TVL</th>
+                <th class="col-num">Market Cap</th>
+                <th class="col-num">MCap / TVL</th>
+                <th class="col-num">7d TVL</th>
+              </tr>
+            </thead>
+            <tbody id="live-bench-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="detail-backdrop is-hidden" id="detail-backdrop" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+    <div class="detail-modal">
+      <div class="detail-header">
+        <div>
+          <div class="detail-badges" id="detail-badges"></div>
+          <h2 id="detail-title">Protocol Detail</h2>
+          <div class="detail-meta" id="detail-meta"></div>
+        </div>
+        <div class="detail-header-right">
+          <div class="detail-val-box">
+            <span class="eyebrow">IMPLIED LAUNCH VALUE</span>
+            <strong id="detail-implied"></strong>
+          </div>
+          <button id="detail-close" class="close-btn" type="button" aria-label="Close detail view">Close ×</button>
+        </div>
+      </div>
+
+      <div class="detail-body">
+        <div class="detail-left">
+          <section class="sub-card">
+            <span class="eyebrow">SNAPSHOT TELEMETRY</span>
+            <div class="stat-pairs" id="detail-stats"></div>
+          </section>
+          <section class="sub-card">
+            <span class="eyebrow">VALUATION FORMULA BREAKDOWN</span>
+            <div class="waterfall" id="detail-waterfall"></div>
+            <div class="sensitivity-box" id="detail-sensitivity"></div>
+          </section>
+        </div>
+        <div class="detail-right">
+          <section class="sub-card farm-card">
+            <div class="card-head">
+              <div>
+                <span class="eyebrow">ACTIONABLE EXECUTION PLAYBOOK</span>
+                <h3>Step-by-Step Farm Plan</h3>
+              </div>
+              <span class="badge badge-emerald" id="detail-step-count"></span>
+            </div>
+            <ol class="farm-steps-list" id="detail-farm-steps"></ol>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
